@@ -191,8 +191,11 @@ def render_screensaver(day, items):
             lines = wrap_text(draw, item, list_font, max_text_width)
             if len(lines) > 2:
                 raise ValueError("Un elemento no cabe en dos renglones")
-            total_height = len(lines) * line_height
-            start_y = y - total_height // 2
+            # `anchor="lm"` places the vertical middle of each glyph line at
+            # its supplied y coordinate. Center the line centers around the
+            # star instead of offsetting even a one-line item upward by half a
+            # line height.
+            start_y = y - ((len(lines) - 1) * line_height) // 2
             radius, inner = 14, 4
             draw.polygon(((mark_x, y - radius), (mark_x + inner, y - inner),
                           (mark_x + radius, y), (mark_x + inner, y + inner),

@@ -3,6 +3,60 @@
 set -eu
 umask 077
 
+# KPM runs launch.sh in its foreground console. Detach the actual listener so
+# the command returns to the library while the worker waits on LIPC events.
+if [ "${1:-}" != --worker ]; then
+    ROOT=${CALENDAR_CHECK_ROOT:-/mnt/us/kindle-calendar-check}
+    PIDFILE=${CALENDAR_WEB_PIDFILE:-/tmp/kindle-calendar-web.pid}
+    LOG="$ROOT/calendar-web.log"
+    [ -d "$ROOT" ] && [ ! -L "$ROOT" ] || { echo 'Calendar web: diagnostic directory missing'; exit 1; }
+    [ -r "$ROOT/OWNER.txt" ] && grep -qx 'kindle-calendar-check-v1' "$ROOT/OWNER.txt" || {
+        echo 'Calendar web: owner marker mismatch'; exit 1;
+    }
+    if [ -f "$PIDFILE" ] && [ ! -L "$PIDFILE" ]; then
+        old_pid=$(cat "$PIDFILE" 2>/dev/null || :)
+        case "$old_pid" in
+            ''|*[!0-9]*) ;;
+            *)
+                if [ -r "/proc/$old_pid/cmdline" ] &&
+                    tr '\000' ' ' <"/proc/$old_pid/cmdline" | grep -q '/kpm/packages/cw/launch.sh'; then
+                    echo 'Calendar web listener is already running.'
+                    exit 0
+                fi
+                ;;
+        esac
+    fi
+    command -v nohup >/dev/null 2>&1 || { echo 'Calendar web: nohup missing'; exit 1; }
+    nohup /bin/sh "$0" --worker </dev/null >/dev/null 2>&1 &
+    # Wait for event subscription readiness, while keeping KPM responsive.
+    for delay in 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1; do
+        started_pid=''
+        if [ -f "$PIDFILE" ] && [ ! -L "$PIDFILE" ]; then
+            started_pid=$(cat "$PIDFILE" 2>/dev/null || :)
+        fi
+        case "$started_pid" in
+            ''|*[!0-9]*) ;;
+            *)
+                if [ -r "$LOG" ] &&
+                    grep -Fqx "LISTENER_PID=$started_pid" "$LOG" &&
+                    grep -Fqx "EVENT_LISTENER_READY=$started_pid" "$LOG" &&
+                    kill -0 "$started_pid" 2>/dev/null; then
+                    echo 'Calendar web listener started; returning to library.'
+                    exit 0
+                fi
+                ;;
+        esac
+        sleep "$delay"
+    done
+    if [ -r "$LOG" ]; then
+        echo 'Calendar web listener did not become ready. Check calendar-web.log.'
+    else
+        echo 'Calendar web listener did not start. Check Kindle prerequisites.'
+    fi
+    exit 1
+fi
+shift
+
 ROOT=${CALENDAR_CHECK_ROOT:-/mnt/us/kindle-calendar-check}
 DEVICE_CONFIG=${CALENDAR_WEB_CONFIG:-/mnt/us/kindle-calendar-web/pi-host}
 FBINK=${CALENDAR_FBINK:-/var/local/kmc/bin/fbink}
@@ -438,7 +492,7 @@ watch_events() {
 watch_events sleep goingToScreenSaver
 watch_events wake outOfScreenSaver,goingToPasswdDlg
 exec 3<"$EVENT_FIFO"
-echo 'EVENT_LISTENER_READY=1' >&4
+echo "EVENT_LISTENER_READY=$$" >&4
 printf 'LISTENER_PID=%s\n' "$$" >&4
 while IFS= read -r EVENT_LINE <&3; do
     printf 'EVENT=%s\n' "$EVENT_LINE" >&4

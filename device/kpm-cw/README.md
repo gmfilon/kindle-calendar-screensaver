@@ -1,13 +1,14 @@
 # KPM `cw` — Calendar web event listener
 
-This is an **opt-in, foreground listener prototype**. Launch `cw` from KPM while
-the Kindle is awake and disconnected from USB. It stays blocked on LIPC sleep and
-wake events, makes one web request only when sleep begins, and handles each
-sleep/wake cycle until stopped. It does not poll, schedule RTC alarms, or start
-automatically after reboot.
+This is an **opt-in, background event listener**. Launch `cw` from KPM while the
+Kindle is awake and disconnected from USB. KPM returns to the library after the
+listener confirms that its LIPC sleep and wake subscriptions are ready. The
+listener makes one web request only when sleep begins, and handles each
+sleep/wake cycle until stopped. It does not poll or schedule RTC alarms. It must
+be started again after a Kindle reboot; it is not registered for automatic boot.
 
-Start it with `;kpm launch cw` and stop it with `;kpm launch cws`. The `cws`
-launcher sends `TERM`
+Start it with `;kpm launch cw` once after boot and stop it with `;kpm launch cws`.
+You do not need to run a command for each sleep. The `cws` launcher sends `TERM`
 only after checking that the saved PID belongs to this KPM package. Its cleanup
 stops the shield and restores Blanket's stock renderer if a calendar cycle is
 active. Do not force-kill it; an interrupted run leaves a recovery marker for the
