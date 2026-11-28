@@ -1,0 +1,26 @@
+services:
+  kindle-calendar:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    ports:
+      - "${PI_BIND_ADDRESS:-127.0.0.1}:8080:8000"
+    environment:
+      TZ: America/Argentina/Buenos_Aires
+      DATABASE_PATH: /data/calendar.sqlite3
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - calendar-data:/data
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    user: "10001:10001"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  calendar-data:

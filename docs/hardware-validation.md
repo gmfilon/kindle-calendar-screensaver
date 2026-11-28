@@ -33,6 +33,10 @@ anuncios/PIN, reloj, zona, batería y resultado en cada ensayo. No usar serial c
 | H11 | Lectura atravesando medianoche | No interrumpe lectura; al suspender muestra el día actual |
 | H12 | Reloj corregido y despertar días después | Recupera fecha actual y reprograma; no reproduce días omitidos |
 | H13 | Desinstalación y nuevo reboot | Reposo, lectura, PIN y funcionalidad stock normales |
+| H14 | Listener `cw` esperando eventos | Suspensión profunda normal; sin consultas de red antes del evento |
+| H15 | Servicio habilitado: lista con elementos y lista vacía | Imagen legible, botón a la izquierda; lista vacía usa calendario a pantalla completa |
+| H16 | Interruptor apagado o servicio inaccesible | Salvapantallas artístico normal; sin imagen antigua ni bloqueo del reposo |
+| H17 | Despertar, PIN y `cws` durante ciclo activo | Escudo, Blanket y pantalla vuelven al estado stock; parada ordenada |
 
 En H04 medir primero una alarma de pocos minutos, no esperar hasta medianoche
 para descubrir que el RTC no funciona. Un retorno 0 de LIPC no aprueba H04.
@@ -50,6 +54,13 @@ El modelo de software no incorpora la latencia física del panel o despertar.
 Objetivo inicial: mostrar el nuevo día dentro de 60 s de medianoche sin intervención;
 registrar la latencia real y ajustar la anticipación del RTC. El requisito original
 de medianoche se considera pendiente hasta demostrarlo, no satisfecho por el margen.
+
+Para H14–H17, iniciar `cw` manualmente, retirar el USB y observar el estado de
+powerd y los contadores de suspensión. Repetir con la Pi apagada, el interruptor
+web en ambos estados y la lista vacía. La respuesta HTTP y la recepción del PNG
+no sustituyen la comprobación visual, de reposo y de restauración. `cws` debe
+detener el listener mediante su limpieza normal; no usar SIGKILL para forzar el
+ensayo.
 
 ## Autonomía
 
@@ -76,6 +87,6 @@ PASS / FAIL / INCONCLUSO:
 Logs adjuntos (sin identificadores personales):
 ```
 
-Para dar soporte al dispositivo objetivo deben aprobar H01–H13 y una comparación
+Para dar soporte al dispositivo objetivo deben aprobar H01–H17 y una comparación
 de autonomía. Sólo después retirar la marca experimental, fijar el perfil del
 hardware y publicar un instalador de integración con reversión probada.

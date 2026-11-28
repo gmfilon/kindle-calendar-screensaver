@@ -1,10 +1,14 @@
 # Kindle Calendar Screensaver
 
 Calendario mensual offline, en español, para Paperwhite 12 (PW6, 2024).
-**Proyecto en pausa.** El prototipo mostró el calendario en un ciclo de reposo
-y restauró el salvapantallas original al despertar. La selección de fecha real y
-el refresco automático a medianoche siguen pendientes. Los ensayos del Kindle
-objetivo quedaron desactivados y sus archivos se conservaron.
+**Estado: prototipo de sincronización LAN en desarrollo.** La web de la
+Raspberry Pi y el PNG del calendario/lista ya están implementados. El cliente
+Kindle incluye ahora un listener de eventos LIPC optativo, sin arranque
+automático ni sondeo periódico. Sigue siendo experimental: la red, la
+suspensión profunda, la recuperación y la batería no se han validado con este
+flujo. Nada de esta nueva integración se ha instalado en el Kindle. Los
+lanzadores anteriores siguen desactivados y el salvapantallas del sistema
+conserva el control.
 
 Véra declara soporte para PW6 con **5.20.1.0.2**. No se ha confirmado en este
 proyecto que el conjunto pantalla + suspensión + RTC funcione en ese firmware.
@@ -74,6 +78,11 @@ Documentación: [viabilidad](docs/feasibility.md), [arquitectura](docs/architect
 y [resultados locales](docs/test-report.md).
 La [validación física](docs/hardware-observations.md) distingue lo observado en el
 Kindle de lo que todavía necesita ensayos.
+
+La nueva web local y su API se describen en [docs/service.md](docs/service.md);
+el comportamiento acordado entre servicio y Kindle está en
+[docs/service-contract.md](docs/service-contract.md). La vista previa de la
+composición apaisada con lista es [preview/calendar-list-landscape.png](preview/calendar-list-landscape.png).
 
 No ejecutar jailbreak ni habilitar integración de energía sin autorización
 explícita del propietario. No se incluyen exploits ni binarios descargados de
