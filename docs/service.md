@@ -8,13 +8,18 @@ actualizar el contenedor no borra la lista.
 
 ## Preparación en la Raspberry Pi
 
+En esta Raspberry, el checkout desplegado vive en
+`/home/hagakure/Projects/Kindle Calendar Screensaver`. El nombre del proyecto
+Compose está fijado como `kindle-calendar-screensaver` para que la ruta de la
+carpeta no cambie el nombre del contenedor ni el volumen persistente.
+
 1. Instalar Docker Engine y el complemento Docker Compose.
 2. Reservar una dirección fija para la Raspberry Pi en el router.
 3. Crear `.env` junto a `docker-compose.yml` a partir del ejemplo y editarlo
    con la dirección LAN reservada:
 
    ```text
-   PI_BIND_ADDRESS=192.168.1.50
+   PI_BIND_ADDRESS=192.168.1.9
    ```
 
    Se puede empezar con `cp .env.example .env`. Cambiar el ejemplo por la
@@ -27,7 +32,7 @@ actualizar el contenedor no borra la lista.
    docker compose ps
    ```
 
-Abrir `http://192.168.1.50:8080` desde un teléfono o computadora conectados a
+Abrir `http://192.168.1.9:8080` desde un teléfono o computadora conectados a
 la misma red Wi-Fi. Sustituir la dirección de ejemplo por la de la Pi.
 
 El servicio no necesita acceso a internet en tiempo de ejecución. La primera
@@ -69,7 +74,7 @@ consulta, debe aparecer el salvapantallas original.
 Exportar la configuración desde una computadora conectada a la red:
 
 ```sh
-curl http://192.168.1.50:8080/api/config > calendar-backup.json
+curl http://192.168.1.9:8080/api/config > calendar-backup.json
 ```
 
 El archivo puede contener información personal; guardarlo fuera del repositorio.
@@ -78,7 +83,7 @@ Para restaurarlo o cargarlo en otra instancia:
 ```sh
 curl -X PUT -H 'Content-Type: application/json' \
   --data-binary @calendar-backup.json \
-  http://192.168.1.50:8080/api/config
+  http://192.168.1.9:8080/api/config
 ```
 
 Para desplegar cambios de código:

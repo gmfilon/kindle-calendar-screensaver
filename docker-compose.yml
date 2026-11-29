@@ -1,3 +1,5 @@
+name: kindle-calendar-screensaver
+
 services:
   kindle-calendar:
     build:
